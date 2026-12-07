@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>永光數學決戰花園 🌸 WK MATH BATTLE GARDEN</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene-canvas"></canvas>
+
+    <div id="ui">
+      <!-- 主頁 Main Menu -->
+      <section id="main-menu" class="screen active">
+        <div class="menu-wrap">
+          <div class="title-block">
+            <div class="title-badge">🌸</div>
+            <h1 class="game-title">
+              <span class="title-brand">永光</span><span class="title-rest">數學決戰花園</span>
+            </h1>
+            <p class="title-sub">WK MATH BATTLE GARDEN</p>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn-menu primary" type="button">▶ 開始遊戲</button>
+            <button id="btn-leaderboard" class="btn-menu secondary" type="button">🏆 排行榜</button>
+
+            <div class="audio-card">
+              <label class="audio-row" for="vol-music">
+                <span class="audio-icon" aria-hidden="true">🎵</span>
+                <span class="audio-label">音樂</span>
+                <input id="vol-music" type="range" min="0" max="100" value="60" />
+              </label>
+              <label class="audio-row" for="vol-sfx">
+                <span class="audio-icon" aria-hidden="true">🔊</span>
+                <span class="audio-label">音效</span>
+                <input id="vol-sfx" type="range" min="0" max="100" value="90" />
+              </label>
+            </div>
+          </div>
+
+          <p class="menu-footer">答對禮炮 🎉 答錯鐵鑊伺候 🍳</p>
+        </div>
+      </section>
+
+      <!-- 對戰設定 Settings -->
+      <section id="settings-screen" class="screen">
+        <div class="panel pop settings-panel">
+          <div class="panel-head">
+            <button id="btn-settings-back" class="btn-back" type="button" aria-label="返回">←</button>
+            <h2>對戰設定</h2>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">對戰模式</div>
+            <div id="seg-mode" class="segmented">
+              <button type="button" data-val="1p" class="active mode-1p">🤖 單人 vs AI</button>
+              <button type="button" data-val="2p" class="mode-2p">👥 雙人對戰</button>
+            </div>
+          </div>
+
+          <div id="group-ai-diff" class="setting-group">
+            <div class="setting-label">AI 難度</div>
+            <div id="seg-ai" class="segmented">
+              <button type="button" data-val="easy">😊 簡單</button>
+              <button type="button" data-val="medium" class="active">😎 中等</button>
+              <button type="button" data-val="hard">😈 困難</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">時間</div>
+            <div id="seg-time" class="segmented">
+              <button type="button" data-val="30">30秒</button>
+              <button type="button" data-val="60" class="active">60秒</button>
+              <button type="button" data-val="90">90秒</button>
+              <button type="button" data-val="120">120秒</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">⭐ 乘法表挑戰模式</div>
+            <div id="seg-mult-mode" class="segmented">
+              <button type="button" data-val="off" class="active">關閉</button>
+              <button type="button" data-val="on" class="mult-on">開啟</button>
+            </div>
+            <div id="mult-bases-wrap" class="sub-block hidden">
+              <div class="sub-label">選擇被乘數（可多選）</div>
+              <div id="seg-mult-bases" class="segmented grid-9">
+                <button type="button" data-val="1">1</button>
+                <button type="button" data-val="2" class="active">2</button>
+                <button type="button" data-val="3" class="active">3</button>
+                <button type="button" data-val="4" class="active">4</button>
+                <button type="button" data-val="5" class="active">5</button>
+                <button type="button" data-val="6">6</button>
+                <button type="button" data-val="7">7</button>
+                <button type="button" data-val="8">8</button>
+                <button type="button" data-val="9">9</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="standard-math-settings">
+            <div class="setting-group">
+              <div class="setting-label">① 題目形式及運算數目</div>
+              <div class="sub-label">題目形式</div>
+              <div id="seg-qform" class="segmented">
+                <button type="button" data-val="mental" class="active">🧠 心算</button>
+                <button type="button" data-val="equation">□ 解簡易方程</button>
+              </div>
+              <div class="sub-label mt-8">每題的運算數目</div>
+              <div id="seg-opcount" class="segmented">
+                <button type="button" data-val="2" class="active">兩個運算數</button>
+                <button type="button" data-val="3">三個運算數</button>
+                <button type="button" data-val="4">四個運算數</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-label">② 各運算數的位數</div>
+              <div id="digits-rows" class="digits-rows">
+                <div class="digit-row" data-op="0">
+                  <span class="digit-tag">A</span>
+                  <div class="segmented compact">
+                    <button type="button" data-val="1" class="active">個位數（0–9）</button>
+                    <button type="button" data-val="2">兩位數（10–99）</button>
+                    <button type="button" data-val="3">三位數（100–999）</button>
+                  </div>
+                </div>
+                <div class="digit-row" data-op="1">
+                  <span class="digit-tag">B</span>
+                  <div class="segmented compact">
+                    <button type="button" data-val="1" class="active">個位數（0–9）</button>
+                    <button type="button" data-val="2">兩位數（10–99）</button>
+                    <button type="button" data-val="3">三位數（100–999）</button>
+                  </div>
+                </div>
+                <div class="digit-row hidden" data-op="2">
+                  <span class="digit-tag">C</span>
+                  <div class="segmented compact">
+                    <button type="button" data-val="1" class="active">個位數（0–9）</button>
+                    <button type="button" data-val="2">兩位數（10–99）</button>
+                    <button type="button" data-val="3">三位數（100–999）</button>
+                  </div>
+                </div>
+                <div class="digit-row hidden" data-op="3">
+                  <span class="digit-tag">D</span>
+                  <div class="segmented compact">
+                    <button type="button" data-val="1" class="active">個位數（0–9）</button>
+                    <button type="button" data-val="2">兩位數（10–99）</button>
+                    <button type="button" data-val="3">三位數（100–999）</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-label">③ 運算符號及圓括號</div>
+              <div class="sub-label">可使用的運算符號（可多選）</div>
+              <div id="seg-ops" class="segmented ops-seg">
+                <button type="button" data-val="+" class="active">＋</button>
+                <button type="button" data-val="-" class="active">−</button>
+                <button type="button" data-val="*" class="active">×</button>
+                <button type="button" data-val="/" class="active">÷</button>
+              </div>
+              <div id="paren-wrap" class="mt-8 disabled-block">
+                <div class="sub-label">圓括號（三個或以上運算數適用）</div>
+                <div id="seg-paren" class="segmented">
+                  <button type="button" data-val="off" class="active">不使用</button>
+                  <button type="button" data-val="on">容許使用</button>
+                </div>
+              </div>
+              <p class="setting-hint">答案範圍為 0–9,999 非負整數，除法須整除。</p>
+            </div>
+          </div>
+
+          <button id="btn-to-chars" class="btn-big yellow full" type="button">下一步：選擇角色 ▶</button>
+        </div>
+      </section>
+
+      <!-- 選擇角色 Character Select -->
+      <section id="char-select" class="screen">
+        <div class="select-top">
+          <button id="btn-char-back" class="btn-back" type="button" aria-label="返回">←</button>
+          <h2 class="select-title">選擇角色 點選即時預覽 ✨</h2>
+        </div>
+
+        <div class="select-columns">
+          <div id="col-char-left" class="char-card pink">
+            <div class="char-card-head">🩷 左邊玩家</div>
+            <div id="pre-student-row" class="pre-student-row">
+              <input id="pre-student-name" type="text" maxlength="20" placeholder="名字（可選）" />
+              <input id="pre-student-class" type="text" maxlength="10" placeholder="班別（可選）" />
+            </div>
+            <div id="char-grid-left" class="char-grid"></div>
+            <div id="ai-char-note" class="ai-note">🤖 AI 對手會隨機派出花園夥伴應戰！</div>
+          </div>
+
+          <button id="btn-start-battle" class="btn-big yellow fight-btn" type="button">🚀 開始對戰</button>
+
+          <div id="col-char-right" class="char-card blue hidden">
+            <div class="char-card-head">🩵 右邊玩家</div>
+            <div id="char-grid-right" class="char-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 遊戲中 HUD & Controls -->
+      <section id="battle-screen" class="screen passthrough">
+        <div id="hud">
+          <div class="hud-chip left" id="hud-left">
+            <span class="hud-name" id="hud-left-name">你 🧒</span>
+            <span class="hud-score" id="hud-left-score">0</span>
+          </div>
+
+          <div class="hud-center-wrap">
+            <button id="btn-battle-quit" class="btn-quit" type="button" title="返回主頁">✕</button>
+            <div class="hud-timer" id="hud-timer">
+              <span>⏰</span>
+              <span id="timer-val">60</span>
+            </div>
+          </div>
+
+          <div class="hud-chip right" id="hud-right">
+            <span class="hud-score" id="hud-right-score">0</span>
+            <span class="hud-name" id="hud-right-name">AI 電腦 🤖</span>
+          </div>
+        </div>
+
+        <div id="portrait-question" class="portrait-question">
+          <span id="portrait-q-text">準備…</span>
+        </div>
+
+        <div id="countdown" class="countdown hidden">
+          <span id="countdown-num">3</span>
+        </div>
+
+        <div id="portrait-controls" class="portrait-controls">
+          <div id="touch-pad-right" class="touch-pad blue hidden">
+            <div class="touch-pad-head">
+              <span>🩵 玩家 2</span>
+              <output id="touch-out-right" class="touch-entry">_</output>
+            </div>
+            <div class="touch-keys" data-player="right"></div>
+          </div>
+
+          <div id="touch-pad-left" class="touch-pad pink">
+            <div class="touch-pad-head">
+              <span id="touch-label-left">🩷 玩家 1</span>
+              <output id="touch-out-left" class="touch-entry">_</output>
+            </div>
+            <div class="touch-keys" data-player="left"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 結算畫面 Result Screen -->
+      <section id="result-screen" class="screen">
+        <div class="panel pop result-panel">
+          <div id="result-emoji" class="result-emoji">🏆</div>
+          <h2 id="result-title" class="result-title">你贏了！</h2>
+          <p id="result-scores" class="result-scores">
+            <span class="p1-score">你 0</span> : <span class="p2-score">AI 電腦 0</span>
+          </p>
+
+          <div id="rank-entry" class="rank-entry hidden">
+            <p id="rank-entry-title" class="rank-entry-msg">🎉 恭喜！請填寫資料記錄到花園排行榜：</p>
+            <div class="student-form">
+              <label class="form-field">
+                <span>👤 名字</span>
+                <input id="input-student-name" type="text" maxlength="20" placeholder="請輸入名字（例：陳小明）" autocomplete="name" />
+              </label>
+              <label class="form-field">
+                <span>🏫 班別</span>
+                <input id="input-student-class" type="text" maxlength="10" placeholder="請輸入班別（例：3A）" />
+              </label>
+              <button id="btn-submit-score" class="btn-big green full" type="button">💾 記錄成績</button>
+              <p id="rank-entry-feedback" class="rank-feedback hidden"></p>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="btn-play-again" class="btn-big yellow" type="button">🔁 再來一次</button>
+            <button id="btn-back-home" class="btn-big blue" type="button">🏠 返回主頁</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 排行榜 Leaderboard -->
+      <section id="leaderboard-screen" class="screen">
+        <div class="panel wide pop board-panel">
+          <div class="panel-head">
+            <button id="btn-board-back" class="btn-back" type="button" aria-label="返回">←</button>
+            <h2>🏆 花園排行榜</h2>
+          </div>
+
+          <div class="board-filters">
+            <div class="filter-row">
+              <span class="filter-label">AI 難度</span>
+              <div id="board-diff" class="segmented compact">
+                <button type="button" data-val="easy">簡單</button>
+                <button type="button" data-val="medium" class="active">中等</button>
+                <button type="button" data-val="hard">困難</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">時間</span>
+              <div id="board-time" class="segmented compact">
+                <button type="button" data-val="30">30秒</button>
+                <button type="button" data-val="60" class="active">60秒</button>
+                <button type="button" data-val="90">90秒</button>
+                <button type="button" data-val="120">120秒</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">班別篩選</span>
+              <div id="board-class-filters" class="segmented compact">
+                <button type="button" data-val="all" class="active">全部</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="board-table-wrap">
+            <table class="board-table">
+              <thead>
+                <tr>
+                  <th>名次</th>
+                  <th>名字</th>
+                  <th>班別</th>
+                  <th>分數</th>
+                  <th>日期</th>
+                </tr>
+              </thead>
+              <tbody id="board-tbody"></tbody>
+            </table>
+            <p id="board-empty" class="board-empty hidden">暫時未有記錄，快去挑戰花園數學大對戰吧！🌸</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mathGen.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/arena3d.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
